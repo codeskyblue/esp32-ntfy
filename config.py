@@ -1,8 +1,7 @@
-# WiFi：一行写 "SSID 密码"（也支持用 "/" 分隔）
-WIFI = "YOUR_WIFI_SSID YOUR_WIFI_PASSWORD"
-
-# ntfy 订阅地址（也可以在配网页里改）
-NTFY_URL = "https://ntfy.sh/your-topic"
+# 默认值文件：设备上的 settings.json > 这里
+# WIFI / NTFY_URL 留空 => 首次开机自动进入配网模式，用手机填
+WIFI = ""              # 也可预填 "SSID 密码"（或 "SSID/密码"）
+NTFY_URL = ""          # 也可预填 "https://ntfy.example.com/your-topic"
 
 # 板载 LED
 LED_PIN = 8

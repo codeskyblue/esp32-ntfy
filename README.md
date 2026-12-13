@@ -23,15 +23,16 @@ ESP32-C3 + MicroPython 的 ntfy 通知终端：订阅 ntfy 话题，收到消息
 
 ## 快速开始
 
-1. `cp config.example.py config.py`，然后修改其中的 `WIFI`（"SSID 密码"）和 `NTFY_URL`
-2. 刷入并重启：
+1. 刷入 `config.py` 和 `main.py`（默认 WIFI/频道留空）
+2. 重启后自动进入配网模式，手机完成配置（见下节）
 
 ```bash
 mpremote connect /dev/cu.usbmodem12201 cp config.py main.py :
 mpremote connect /dev/cu.usbmodem12201 exec "import machine; machine.reset()"
 ```
 
-首次开机（没有 `settings.json`）会自动进入配网模式。
+也可以提前在 `config.py` 里预填 `WIFI = "SSID 密码"` 和 `NTFY_URL`，
+这样首次开机直接连网，跳过配网。
 
 ## 配网（修改频道 / WiFi）
 
