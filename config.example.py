@@ -1,0 +1,45 @@
+# WiFi：一行写 "SSID 密码"（也支持用 "/" 分隔）
+WIFI = "YOUR_WIFI_SSID YOUR_WIFI_PASSWORD"
+
+# ntfy 订阅地址（也可以在配网页里改）
+NTFY_URL = "https://ntfy.sh/your-topic"
+
+# 板载 LED
+LED_PIN = 8
+LED_ACTIVE_LOW = True   # ESP32-C3 板载 LED 低电平点亮
+
+# 蜂鸣器：正极接 GPIO0（编号 0 的口），负极接地
+BUZZER_PIN = 0
+BUZZER_PASSIVE = False  # 有源蜂鸣器=False（直接给高电平响）；无源=True（用 PWM 发声）
+
+# 可靠性参数
+STREAM_TIMEOUT_S = 55       # 空闲这么久没数据就重连
+RECONNECT_MIN_S = 2         # 重连最小间隔
+RECONNECT_MAX_S = 60        # 重连最大间隔（指数退避上限）
+WDT_TIMEOUT_MS = 180000     # 看门狗
+BOOT_BEEP = True            # 开机响一声，确认系统活着
+
+# “电报式”摩尔斯电码：默认只响应 "m 文本" 指令
+MORSE_ALERT = False         # True = 每条普通消息也自动敲摩尔斯
+MORSE_DOT_MS = 70           # 单位时长：点=1，划=3，符号间=1，字母间=3，词间=7
+MORSE_MAX_CHARS = 12        # 最多播多少个字符，避免响太久
+MORSE_FALLBACK_WORD = "MSG" # 中文等无法编码时敲这个词
+
+# 配网模式下的配置页（http://192.168.4.1/）
+WEB_ENABLED = True
+WEB_PORT = 80
+
+# 上线时把 IP/配置页地址播报到 ntfy 话题
+ANNOUNCE_IP = False
+
+# 配置热点：默认关闭，首次使用或长按按键时临时打开
+AP_ENABLED = True        # 总开关
+AP_SSID = "esp32-ntfy"
+AP_PASSWORD = ""         # 空 = 开放网络
+CAPTIVE_DNS = True       # 把手机域名解析到板子，自动弹配置页
+CONFIG_WINDOW_S = 300    # 配网窗口，5 分钟无操作自动关闭
+BUTTON_PIN = 9           # 板载 BOOT 按键（GPIO9，按下为低）
+BUTTON_HOLD_MS = 3000    # 长按 3 秒触发
+AP_BLINK_MS = 1000       # 配网模式 LED 提示：1 秒闪一次
+# 收到这些内容（或标签 esp32-ap）就进入配网模式，方便远程触发
+AP_TRIGGER_WORDS = ("ap", "!ap", "config", "配网", "wifi")
