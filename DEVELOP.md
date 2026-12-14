@@ -53,6 +53,7 @@ main()
 - `ap_start()`：`AP_IF.active(True)` → 配置 SSID/信道（默认 6 信道：1 信道在部分设备上扫不到）→ `ensure_servers()` → **预扫描 WiFi**（此时无客户端，避免翻页时干扰）。
 - 网页只绑定 AP 地址 `192.168.4.1:80`；DNS 劫持 0.0.0.0:53，A 记录全解析到板子，AAAA 回空让手机回落到 IPv4。
 - 苹果探测路径（`/hotspot-detect.html`）直接回 200 配置页；其他陌生 Host / `/generate_204` 回 302，触发系统弹窗。
+- 配置页全静态字符串 + 一小段内联 JS（无外链，省内存）：必填项标记由 JS 维护（空 = 红 `*`，填好 = 绿 `✓`），提交前前端拦一次缺项；自定义 SSID 输入框默认 `hidden disabled`，只有下拉选「自定义 SSID…」才显示并参与提交。
 - 保存：`http_respond` → 等 300ms → `ap_stop()` → `WEB["changed"]` → 主循环回正常模式。
 - 窗口 300s 到期由 `poll_housekeeping()` 关闭；长按 BOOT 或发 `ap` 消息都能开关，重复触发会续期。
 
