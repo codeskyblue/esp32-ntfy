@@ -85,7 +85,7 @@ def buzz(on):
 
 
 def beep(ms):
-    """LED 和蜂鸣器同步响 ms 毫秒"""
+    """LED 和蜂鸣器/马达同步动 ms 毫秒"""
     led(1)
     buzz(1)
     time.sleep_ms(ms)
@@ -93,8 +93,15 @@ def beep(ms):
     buzz(0)
 
 
-def alert(times=2, on_ms=120, off_ms=120):
-    """收到消息：闪灯 + 响，默认两下"""
+ALERT_ON_MS = getattr(config, "ALERT_ON_MS", 250)
+ALERT_OFF_MS = getattr(config, "ALERT_OFF_MS", 200)
+BOOT_BEEP_MS = getattr(config, "BOOT_BEEP_MS", 200)
+
+
+def alert(times=2, on_ms=None, off_ms=None):
+    """收到消息：闪灯 + 震动，默认两下。时长取 config.ALERT_*（马达起转慢）"""
+    on_ms = ALERT_ON_MS if on_ms is None else on_ms
+    off_ms = ALERT_OFF_MS if off_ms is None else off_ms
     for _ in range(times):
         beep(on_ms)
         time.sleep_ms(off_ms)
@@ -348,7 +355,7 @@ MORSE_CODE = {
 
 def play_morse(text):
     """用蜂鸣器 + LED 把消息敲成摩尔斯电码；返回是否播过"""
-    dot = getattr(config, "MORSE_DOT_MS", 70)
+    dot = getattr(config, "MORSE_DOT_MS", 120)
     max_chars = getattr(config, "MORSE_MAX_CHARS", 12)
     budget = time.ticks_add(time.ticks_ms(), 9000)
     start = time.ticks_ms()
@@ -381,7 +388,7 @@ def play_morse(text):
 
 def play_pattern(pat):
     """播放自定义长短节奏：. / 短 / s = 点，- / 长 / l = 划"""
-    dot = getattr(config, "MORSE_DOT_MS", 70)
+    dot = getattr(config, "MORSE_DOT_MS", 120)
     budget = time.ticks_add(time.ticks_ms(), 9000)
     start = time.ticks_ms()
     count = 0
@@ -1212,7 +1219,7 @@ def main():
         wdt = None
 
     if getattr(config, "BOOT_BEEP", True):
-        alert_safe(times=1, on_ms=80, off_ms=0)
+        alert_safe(times=1, on_ms=BOOT_BEEP_MS, off_ms=0)
 
     if getattr(config, "AP_ENABLED", True):
         saved = load_settings()

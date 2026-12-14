@@ -7,9 +7,12 @@ NTFY_URL = ""          # 也可预填 "https://ntfy.example.com/your-topic"
 LED_PIN = 8
 LED_ACTIVE_LOW = True   # ESP32-C3 板载 LED 低电平点亮
 
-# 蜂鸣器：正极接 GPIO0（编号 0 的口），负极接地
+# 提醒输出：蜂鸣器或震动马达，正极接 GPIO0（编号 0 的口），负极接地
 BUZZER_PIN = 0
-BUZZER_PASSIVE = False  # 有源蜂鸣器=False（直接给高电平响）；无源=True（用 PWM 发声）
+BUZZER_PASSIVE = False  # 有源蜂鸣器/震动马达=False（直接给高电平）；无源蜂鸣器=True（用 PWM 发声）
+ALERT_ON_MS = 250       # 单次震动时长：震动马达起转慢，太短几乎没感觉
+ALERT_OFF_MS = 200      # 两次震动之间的间隔
+BOOT_BEEP_MS = 200      # 开机震动时长
 
 # 可靠性参数
 STREAM_TIMEOUT_S = 55       # 空闲这么久没数据就重连
@@ -20,7 +23,7 @@ BOOT_BEEP = True            # 开机响一声，确认系统活着
 
 # “电报式”摩尔斯电码：默认只响应 "m 文本" 指令
 MORSE_ALERT = False         # True = 每条普通消息也自动敲摩尔斯
-MORSE_DOT_MS = 70           # 单位时长：点=1，划=3，符号间=1，字母间=3，词间=7
+MORSE_DOT_MS = 120          # 单位时长：点=1，划=3，符号间=1，字母间=3，词间=7（马达用 70ms 太碎）
 MORSE_MAX_CHARS = 12        # 最多播多少个字符，避免响太久
 MORSE_FALLBACK_WORD = "MSG" # 中文等无法编码时敲这个词
 
