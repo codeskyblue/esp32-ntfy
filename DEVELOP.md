@@ -12,7 +12,7 @@
 ## 目录
 
 ```
-config.py   全部可调参数（WIFI/NTFY_URL 留空 => 首次开机进配网）
+config.py   全部可调参数（WIFI 留空 => 首次开机进配网；NTFY_URL 留空 => ntfy.sh）
 main.py     单文件固件逻辑（流、指令、配网、LED/蜂鸣器）
 README.md   使用说明
 DEVELOP.md  本文件
@@ -50,7 +50,7 @@ main()
 
 ### 配网（AP）
 
-- `ap_start()`：`AP_IF.active(True)` → 配置 SSID → `ensure_servers()` → **预扫描 WiFi**（此时无客户端，避免翻页时干扰）。
+- `ap_start()`：`AP_IF.active(True)` → 配置 SSID/信道（默认 6 信道：1 信道在部分设备上扫不到）→ `ensure_servers()` → **预扫描 WiFi**（此时无客户端，避免翻页时干扰）。
 - 网页只绑定 AP 地址 `192.168.4.1:80`；DNS 劫持 0.0.0.0:53，A 记录全解析到板子，AAAA 回空让手机回落到 IPv4。
 - 苹果探测路径（`/hotspot-detect.html`）直接回 200 配置页；其他陌生 Host / `/generate_204` 回 302，触发系统弹窗。
 - 保存：`http_respond` → 等 300ms → `ap_stop()` → `WEB["changed"]` → 主循环回正常模式。

@@ -536,8 +536,11 @@ def parse_form(body):
 SCAN = {"ts": 0, "list": []}
 
 
+DEFAULT_NTFY_HOST = "ntfy.sh"
+
+
 def url_parts():
-    """返回 (scheme, host, topic)，兼容旧的 url 字段"""
+    """返回 (scheme, host, topic)。未配置时默认官方服务器 ntfy.sh"""
     saved = load_settings()
     scheme = (saved.get("scheme") or "").strip().lower()
     host = (saved.get("host") or "").strip()
@@ -546,9 +549,13 @@ def url_parts():
         scheme = ""
     if host and topic:
         return scheme or "https", host, topic
-    u = (saved.get("url") or config.NTFY_URL).strip()
-    scheme = "http" if u.startswith("http://") else "https"
-    u = u.split("://", 1)[-1]
+    u = (saved.get("url") or config.NTFY_URL or "").strip()
+    if u:
+        scheme = "http" if u.startswith("http://") else "https"
+        u = u.split("://", 1)[-1]
+    else:
+        scheme = "https"
+        u = DEFAULT_NTFY_HOST
     host, _, topic = u.partition("/")
     return scheme, host, topic.strip("/")
 
@@ -588,7 +595,10 @@ def page_html():
         scheme_opts += "<option value=%s%s>%s</option>" % (
             sc, " selected" if sc == scheme else "", sc)
 
-    cur_ssid = wifi_credentials()[0]
+    try:
+        cur_ssid = wifi_credentials()[0]
+    except Exception:
+        cur_ssid = ""   # 还没配 WiFi 时也要能打开配置页
     wlan = network.WLAN(network.STA_IF)
     ip = wlan.ifconfig()[0] if wlan.isconnected() else "未连接"
     uptime_min = time.ticks_ms() // 60000
@@ -899,10 +909,11 @@ def ap_start(window_s=0):
         ap.active(True)
         ssid = getattr(config, "AP_SSID", "esp32-ntfy")
         pwd = getattr(config, "AP_PASSWORD", "")
+        ch = getattr(config, "AP_CHANNEL", 6)
         if pwd:
-            ap.config(essid=ssid, password=pwd)
+            ap.config(essid=ssid, password=pwd, channel=ch)
         else:
-            ap.config(essid=ssid)
+            ap.config(essid=ssid, channel=ch)
         time.sleep_ms(300)
         if not ap.active():
             print("AP failed to start")
@@ -1165,8 +1176,8 @@ def main():
 
     if getattr(config, "AP_ENABLED", True):
         saved = load_settings()
-        if not (saved.get("url") or saved.get("ssid")):
-            ap_start(0)   # 首次使用：常开配网，保存后自动关闭
+        if not (saved.get("ssid") or config_wifi()[0]):
+            ap_start(0)   # 没有 WiFi 配置：常开配网，保存后自动关闭
     ensure_servers()
 
     failures = 0

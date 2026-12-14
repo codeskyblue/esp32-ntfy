@@ -35,6 +35,7 @@ ANNOUNCE_IP = False
 AP_ENABLED = True        # 总开关
 AP_SSID = "esp32-ntfy"
 AP_PASSWORD = ""         # 空 = 开放网络
+AP_CHANNEL = 6           # 热点信道（1 信道在部分设备上扫不到）
 CAPTIVE_DNS = True       # 把手机域名解析到板子，自动弹配置页
 CONFIG_WINDOW_S = 300    # 配网窗口，5 分钟无操作自动关闭
 BUTTON_PIN = 9           # 板载 BOOT 按键（GPIO9，按下为低）

@@ -23,7 +23,7 @@ ESP32-C3 + MicroPython 的 ntfy 通知终端：订阅 ntfy 话题，收到消息
 
 ## 快速开始
 
-1. 刷入 `config.py` 和 `main.py`（默认 WIFI/频道留空）
+1. 刷入 `config.py` 和 `main.py`（默认 WiFi/频道留空，ntfy 服务器默认官方 `ntfy.sh`）
 2. 重启后自动进入配网模式，手机完成配置（见下节）
 
 ```bash
@@ -37,6 +37,7 @@ mpremote connect /dev/cu.usbmodem12201 exec "import machine; machine.reset()"
 ## 配网（修改频道 / WiFi）
 
 两种进入方式：**长按 BOOT 键 3 秒**，或往话题发一条 `ap` 消息。配网时 LED 每 1 秒闪一次。
+另外，只要还没保存过 WiFi（`settings.json` 和 `config.py` 都没有 SSID），开机就会自动开热点，和是否填了 ntfy 地址无关。
 
 1. 手机连接热点 **esp32-ntfy**（开放网络，可在 `config.py` 设 `AP_PASSWORD`）
 2. 浏览器打开 **http://192.168.4.1/**（开 DNS 劫持，多数手机自动弹页）
@@ -82,8 +83,9 @@ WiFi 填错导致离线时，长按 BOOT 重新配网即可，无需刷机。
 | 配置 | 默认 | 说明 |
 | --- | --- | --- |
 | `WIFI` | — | `"SSID 密码"`，也可用 `/` 分隔 |
-| `NTFY_URL` | — | 默认订阅地址（配网页保存后以设备配置为准） |
+| `NTFY_URL` | 官方 `https://ntfy.sh` | 默认 ntfy 服务器（配网页保存后以设备配置为准） |
 | `AP_SSID` / `AP_PASSWORD` | `esp32-ntfy` / 空 | 配网热点 |
+| `AP_CHANNEL` | 6 | 热点信道（1 信道在部分设备上扫不到） |
 | `CONFIG_WINDOW_S` | 300 | 配网窗口 |
 | `BUTTON_PIN` / `BUTTON_HOLD_MS` | 9 / 3000 | 配网按键 |
 | `MORSE_*` | 见上 | 摩尔斯节奏 |
