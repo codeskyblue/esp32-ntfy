@@ -12,7 +12,7 @@
 ## 目录
 
 ```
-config.py   全部可调参数（WIFI 留空 => 首次开机进配网；NTFY_URL 留空 => ntfy.sh）
+config.py   全部可调参数（WIFI 留空 => 首次开机进配网；NTFY_URL 留空 => ntfy.sh；ALERT_TYPE 切马达/蜂鸣器）
 main.py     单文件固件逻辑（流、指令、配网、LED/震动输出）
 README.md   使用说明
 DEVELOP.md  本文件

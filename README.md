@@ -17,7 +17,7 @@ ESP32-C3 + MicroPython 的 ntfy 通知终端：订阅 ntfy 话题，收到消息
 | 部件 | 说明 |
 | --- | --- |
 | 板载 LED | GPIO8，低电平点亮 |
-| 蜂鸣器 / 震动马达 | 正极接 GPIO0，负极接地（有源蜂鸣器/马达 `BUZZER_PASSIVE=False`；无源蜂鸣器改 `True`） |
+| 提醒输出 | 震动马达或有源蜂鸣器，正极接 GPIO0，负极接地；`config.py` 里 `ALERT_TYPE = "motor" / "buzzer"` 切换 |
 | BOOT 键 | GPIO9，长按 3 秒进入配网 |
 | 串口 | `/dev/cu.usbmodem12201`（macOS） |
 
@@ -77,7 +77,7 @@ WiFi 填错导致离线时，长按 BOOT 重新配网即可，无需刷机。
 - `m <文本>`：摩尔斯电码（震动 + LED 同步），如 `m sos` → `... --- ...`
 - `p <节奏>`：自定义长短节奏，空格忽略，最多 40 符号 / 9 秒
 - 中文等无法编码的内容敲固定的 `MSG`
-- 节奏参数：`MORSE_DOT_MS`（默认 120ms，马达太短感觉不到）、`MORSE_MAX_CHARS`、`MORSE_FALLBACK_WORD`
+- 节奏参数：`MORSE_DOT_MS`（马达 120ms / 蜂鸣器 70ms，随 `ALERT_TYPE` 自动取）、`MORSE_MAX_CHARS`、`MORSE_FALLBACK_WORD`
 - `MORSE_ALERT = True` 可让每条普通消息都自动敲摩尔斯（默认关闭）
 
 ## 配置项
@@ -90,7 +90,8 @@ WiFi 填错导致离线时，长按 BOOT 重新配网即可，无需刷机。
 | `AP_CHANNEL` | 6 | 热点信道（1 信道在部分设备上扫不到） |
 | `CONFIG_WINDOW_S` | 300 | 配网窗口 |
 | `BUTTON_PIN` / `BUTTON_HOLD_MS` | 9 / 3000 | 配网按键 |
-| `ALERT_ON_MS` / `ALERT_OFF_MS` | 250 / 200 | 单次震动时长 / 间隔（震动马达起转慢，别调太短） |
+| `ALERT_TYPE` | `"motor"` | 提醒输出类型：`"motor"` 震动马达 / `"buzzer"` 有源蜂鸣器（时长参数随类型自动切换） |
+| `ALERT_ON_MS` / `ALERT_OFF_MS` | 250 / 200 | 单次震动时长 / 间隔（马达起转慢，别调太短） |
 | `BOOT_BEEP_MS` | 200 | 开机震动时长 |
 | `MORSE_*` | 见上 | 摩尔斯节奏 |
 | `STREAM_TIMEOUT_S` | 55 | 空闲重连阈值 |
