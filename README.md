@@ -123,5 +123,6 @@ WiFi 填错导致离线时，长按 BOOT 重新配网即可，无需刷机。
 | `config.py` | 配置 |
 | `main.py` | 主程序（开机自动运行） |
 | `README.md` / `DEVELOP.md` / `AGENTS.md` | 使用 / 开发 / AI 协作说明 |
+| `integrations/` | AI 工具通知集成（OpenCode 等），安装见 `integrations/README.md` |
 | `last_id.txt` | 设备生成，最后处理的消息 ID |
 | `settings.json` | 设备生成，网页保存的配置 |
