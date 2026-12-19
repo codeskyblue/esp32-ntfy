@@ -1,12 +1,12 @@
 # esp32-ntfy
 
 ESP32-C3 + MicroPython 的 ntfy 通知终端：订阅 ntfy 话题，收到消息就闪板载 LED、
-震动（蜂鸣器或震动马达）；支持用手机热点配网、消息指令、摩尔斯电码和自定义节奏。
+蜂鸣器响铃；支持用手机热点配网、消息指令、摩尔斯电码和自定义节奏。
 
 ## 功能
 
 - 实时订阅（HTTPS ndjson 长连接，延迟 < 1s），断线自动重连、消息不丢
-- 提醒：LED 闪两下 + 振动/蜂鸣两声；支持摩尔斯电码（`m sos`）和自定义长短节奏（`p .-.-.`）
+- 提醒：LED 闪两下 + 蜂鸣器响两声；支持摩尔斯电码（`m sos`）和自定义长短节奏（`p .-.-.`）
 - 手机配网：长按 BOOT 或发 `ap` 消息 → 热点 `esp32-ntfy` → 打开 `192.168.4.1`
 - 配网页：协议 / ntfy 主机 / 频道分开填写，WiFi 从扫描结果下拉选择
 - 消息指令：`help` `status` `ap` `test` `reboot` `m` `p`（回复为英文）
@@ -17,7 +17,7 @@ ESP32-C3 + MicroPython 的 ntfy 通知终端：订阅 ntfy 话题，收到消息
 | 部件 | 说明 |
 | --- | --- |
 | 板载 LED | GPIO8，低电平点亮 |
-| 提醒输出 | 震动马达或有源蜂鸣器，正极接 GPIO0，负极接地；`config.py` 里 `ALERT_TYPE = "motor" / "buzzer"` 切换 |
+| 提醒输出 | 有源蜂鸣器，正极接 GPIO0，负极接地（无源蜂鸣器在 `config.py` 设 `BUZZER_PASSIVE = True`） |
 | BOOT 键 | GPIO9，长按 3 秒进入配网 |
 | 串口 | `/dev/cu.usbmodem12201`（macOS） |
 
@@ -63,21 +63,21 @@ WiFi 填错导致离线时，长按 BOOT 重新配网即可，无需刷机。
 | `help` / `?` / `帮助` | 回复功能帮助 |
 | `status` | 回复设备状态（WiFi / IP / 运行时长 / 订阅 / 重连次数） |
 | `ap` / `配网` / `wifi` / `config` | 进入配网模式（5 分钟） |
-| `test` | 测试提醒（闪灯 + 震动一下） |
+| `test` | 测试提醒（闪灯 + 响一声） |
 | `reboot` | 回复后重启 |
 | `m <文本>` | 用摩尔斯电码播放文本，如 `m sos` |
 | `p <节奏>` | 自定义节奏：`.`/`短`=滴，`-`/`长`=嗒，如 `p .-.-.`、`p 长短长短长` |
-| 其他内容 | 普通提醒（LED 闪两下 + 震动两声） |
+| 其他内容 | 普通提醒（LED 闪两下 + 响两声） |
 
 发指令时设备会先断开消息流、发回复、再自动重连（约 1~2 秒）。
 
 ## 提醒效果
 
-- 普通消息：LED 闪两下 + 震动两声（震动马达默认 250ms 一下、间隔 200ms，见 `ALERT_ON_MS` / `ALERT_OFF_MS`）
-- `m <文本>`：摩尔斯电码（震动 + LED 同步），如 `m sos` → `... --- ...`
+- 普通消息：LED 闪两下 + 蜂鸣两声（默认 120ms 一下、间隔 120ms，见 `ALERT_ON_MS` / `ALERT_OFF_MS`）
+- `m <文本>`：摩尔斯电码（蜂鸣器 + LED 同步），如 `m sos` → `... --- ...`
 - `p <节奏>`：自定义长短节奏，空格忽略，最多 40 符号 / 9 秒
 - 中文等无法编码的内容敲固定的 `MSG`
-- 节奏参数：`MORSE_DOT_MS`（马达 120ms / 蜂鸣器 70ms，随 `ALERT_TYPE` 自动取）、`MORSE_MAX_CHARS`、`MORSE_FALLBACK_WORD`
+- 节奏参数：`MORSE_DOT_MS`（默认 70ms）、`MORSE_MAX_CHARS`、`MORSE_FALLBACK_WORD`
 - `MORSE_ALERT = True` 可让每条普通消息都自动敲摩尔斯（默认关闭）
 
 ## 配置项
@@ -90,9 +90,10 @@ WiFi 填错导致离线时，长按 BOOT 重新配网即可，无需刷机。
 | `AP_CHANNEL` | 6 | 热点信道（1 信道在部分设备上扫不到） |
 | `CONFIG_WINDOW_S` | 300 | 配网窗口 |
 | `BUTTON_PIN` / `BUTTON_HOLD_MS` | 9 / 3000 | 配网按键 |
-| `ALERT_TYPE` | `"motor"` | 提醒输出类型：`"motor"` 震动马达 / `"buzzer"` 有源蜂鸣器（时长参数随类型自动切换） |
-| `ALERT_ON_MS` / `ALERT_OFF_MS` | 250 / 200 | 单次震动时长 / 间隔（马达起转慢，别调太短） |
-| `BOOT_BEEP_MS` | 200 | 开机震动时长 |
+| `BUZZER_PIN` | 0 | 蜂鸣器 GPIO |
+| `BUZZER_PASSIVE` | False | False = 有源蜂鸣器（直接给电平），True = 无源蜂鸣器（PWM 发声） |
+| `ALERT_ON_MS` / `ALERT_OFF_MS` | 120 / 120 | 单次蜂鸣时长 / 间隔 |
+| `BOOT_BEEP_MS` | 80 | 开机蜂鸣时长 |
 | `MORSE_*` | 见上 | 摩尔斯节奏 |
 | `STREAM_TIMEOUT_S` | 55 | 空闲重连阈值 |
 | `WDT_TIMEOUT_MS` | 180000 | 看门狗 |

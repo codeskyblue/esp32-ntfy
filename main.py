@@ -56,10 +56,8 @@ class DeviceCommand(Exception):
 
 led_pin = Pin(config.LED_PIN, Pin.OUT, value=1 if config.LED_ACTIVE_LOW else 0)
 buzzer_pin = Pin(config.BUZZER_PIN, Pin.OUT, value=0)
-ALERT_TYPE = getattr(config, "ALERT_TYPE", "motor")
-IS_MOTOR = ALERT_TYPE != "buzzer"   # 震动马达 / 有源蜂鸣器共用同一 GPIO
-if not IS_MOTOR and getattr(config, "BUZZER_PASSIVE", False):
-    # 只有无源蜂鸣器才需要 PWM 发声；马达和有源蜂鸣器直接给电平
+if getattr(config, "BUZZER_PASSIVE", False):
+    # 只有无源蜂鸣器才需要 PWM 发声；有源蜂鸣器直接给电平
     buzzer_pwm = PWM(buzzer_pin, freq=2300, duty_u16=0)
 else:
     buzzer_pwm = None
@@ -70,7 +68,7 @@ except Exception:
     button = None
 
 
-# ---------- LED / 震动 / 蜂鸣 ----------
+# ---------- LED / 蜂鸣 ----------
 
 def led(on):
     """板载 LED 开关（兼容低电平点亮）"""
@@ -81,7 +79,7 @@ def led(on):
 
 
 def buzz(on):
-    """提醒输出开关：马达/有源蜂鸣器给电平，无源蜂鸣器走 PWM"""
+    """蜂鸣器开关：有源蜂鸣器给电平，无源蜂鸣器走 PWM"""
     if buzzer_pwm:
         buzzer_pwm.duty_u16(32768 if on else 0)
     else:
@@ -89,7 +87,7 @@ def buzz(on):
 
 
 def beep(ms):
-    """LED 和马达/蜂鸣器同步动 ms 毫秒"""
+    """LED 和蜂鸣器同步响 ms 毫秒"""
     led(1)
     buzz(1)
     time.sleep_ms(ms)
@@ -97,23 +95,14 @@ def beep(ms):
     buzz(0)
 
 
-def _cfg(name, motor_v, buzzer_v):
-    """按 ALERT_TYPE 取参数：先取 config 里对应的 *_BUZZER 后备值，再退到内置默认"""
-    if not IS_MOTOR:
-        b = getattr(config, name + "_BUZZER", buzzer_v)
-        if b != getattr(config, name, motor_v):
-            return b
-    return getattr(config, name, motor_v)
-
-
-ALERT_ON_MS = _cfg("ALERT_ON_MS", 250, 120)
-ALERT_OFF_MS = _cfg("ALERT_OFF_MS", 200, 120)
-BOOT_BEEP_MS = _cfg("BOOT_BEEP_MS", 200, 80)
-MORSE_DOT_MS = _cfg("MORSE_DOT_MS", 120, 70)
+ALERT_ON_MS = getattr(config, "ALERT_ON_MS", 120)
+ALERT_OFF_MS = getattr(config, "ALERT_OFF_MS", 120)
+BOOT_BEEP_MS = getattr(config, "BOOT_BEEP_MS", 80)
+MORSE_DOT_MS = getattr(config, "MORSE_DOT_MS", 70)
 
 
 def alert(times=2, on_ms=None, off_ms=None):
-    """收到消息：闪灯 + 震动/蜂鸣，默认两下。时长按 ALERT_TYPE 取默认"""
+    """收到消息：闪灯 + 蜂鸣，默认两下"""
     on_ms = ALERT_ON_MS if on_ms is None else on_ms
     off_ms = ALERT_OFF_MS if off_ms is None else off_ms
     for _ in range(times):

@@ -7,21 +7,15 @@ NTFY_URL = ""          # 也可预填 "https://ntfy.example.com/your-topic"
 LED_PIN = 8
 LED_ACTIVE_LOW = True   # ESP32-C3 板载 LED 低电平点亮
 
-# 提醒输出：接在 GPIO0（编号 0 的口），负极接地
-ALERT_TYPE = "motor"     # "motor"=震动马达（默认） / "buzzer"=有源蜂鸣器
+# 提醒输出：有源蜂鸣器，接在 GPIO0（编号 0 的口），负极接地
 BUZZER_PIN = 0
+BUZZER_PASSIVE = False   # True = 无源蜂鸣器（PWM 发声） / False = 有源蜂鸣器
 
-# 震动马达（ALERT_TYPE="motor"）：起转慢，时间太短几乎没感觉
-ALERT_ON_MS = 250        # 单次震动时长
-ALERT_OFF_MS = 200       # 两次震动之间的间隔
-BOOT_BEEP_MS = 200       # 开机震动时长
-MORSE_DOT_MS = 120       # 摩尔斯单位时长
-
-# 有源蜂鸣器（ALERT_TYPE="buzzer"）：响应快，短脉冲也听得清
-ALERT_ON_MS_BUZZER = 120
-ALERT_OFF_MS_BUZZER = 120
-BOOT_BEEP_MS_BUZZER = 80
-MORSE_DOT_MS_BUZZER = 70
+# 蜂鸣器：响应快，短脉冲也听得清
+ALERT_ON_MS = 120        # 单次蜂鸣时长
+ALERT_OFF_MS = 120       # 两次蜂鸣之间的间隔
+BOOT_BEEP_MS = 80        # 开机蜂鸣时长
+MORSE_DOT_MS = 70        # 摩尔斯单位时长
 
 # 可靠性参数
 STREAM_TIMEOUT_S = 55       # 空闲这么久没数据就重连
